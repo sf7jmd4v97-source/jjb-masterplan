@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JJB — Spider/Lasso Masterplan</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+::-webkit-scrollbar { width:0; height:0; }
+:root {
+  --black:#0a0a0a; --red:#e63224; --red-dark:#9e1f14;
+  --cream:#f0ece3; --grey:#141414; --grey2:#1c1c1c;
+  --text:#d4cfc6; --accent:#f5a623;
+}
+body { background:var(--black); color:var(--text); font-family:'DM Sans',sans-serif; font-weight:300; line-height:1.6; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.8)} }
+@keyframes fadeIn { to{opacity:1;transform:translateY(0)} }
+@keyframes toastIn { 0%{opacity:0;transform:translate(-50%,10px)} 20%,80%{opacity:1;transform:translate(-50%,0)} 100%{opacity:0;transform:translate(-50%,-6px)} }
+
+#app { max-width:480px; margin:0 auto; min-height:100vh; }
+
+/* HERO */
+.hero { padding:44px 20px 28px; text-align:center; position:relative; overflow:hidden; }
+.hero::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(230,50,36,.16) 0%,transparent 70%); pointer-events:none; }
+.belt { display:inline-flex; align-items:center; gap:7px; background:var(--grey2); border:1px solid #2e2e2e; padding:5px 14px; border-radius:100px; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:#666; margin-bottom:18px; }
+.belt-dot { width:7px; height:7px; border-radius:50%; background:var(--accent); animation:pulse 2s infinite; }
+h1 { font-family:'Bebas Neue',cursive; font-size:clamp(60px,16vw,80px); letter-spacing:2px; line-height:.88; color:var(--cream); }
+h1 span { color:var(--red); }
+.hero-sub { margin-top:12px; font-size:11px; color:#555; letter-spacing:2px; text-transform:uppercase; }
+
+/* STATS */
+.stats-bar { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; padding:0 16px 20px; }
+.stat-card { background:var(--grey); border:1px solid #222; border-radius:8px; padding:12px 10px; text-align:center; }
+.stat-num { font-family:'Bebas Neue',cursive; font-size:30px; color:var(--red); line-height:1; }
+.stat-num small { font-size:14px; color:#333; }
+.stat-label { font-size:9px; color:#444; letter-spacing:1.5px; text-transform:uppercase; margin-top:2px; }
+
+/* NAV */
+.nav { display:flex; gap:4px; padding:0 16px 16px; overflow-x:auto; }
+.nav button { padding:8px 14px; border-radius:100px; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; border:1px solid #252525; background:var(--grey); color:#555; font-family:'DM Sans',sans-serif; white-space:nowrap; transition:all .2s; }
+.nav button.active { background:var(--red); color:#fff; border-color:var(--red); }
+.divider { height:1px; background:linear-gradient(90deg,transparent,rgba(230,50,36,.3),transparent); margin:0 16px 20px; }
+
+/* SECTIONS */
+.section-label { font-family:'Bebas Neue',cursive; font-size:10px; letter-spacing:4px; color:var(--red); text-transform:uppercase; margin-bottom:6px; padding:0 16px; }
+.section-title { font-family:'Bebas Neue',cursive; font-size:32px; color:var(--cream); letter-spacing:1px; padding:0 16px; margin-bottom:16px; }
+
+/* FILTERS */
+.filter-row { display:flex; gap:6px; padding:0 16px 14px; overflow-x:auto; }
+.filter-row button { padding:5px 12px; border-radius:100px; font-size:10px; letter-spacing:1px; text-transform:uppercase; cursor:pointer; border:1px solid #1c1c1c; background:transparent; color:#444; font-family:'DM Sans',sans-serif; white-space:nowrap; transition:all .2s; }
+.filter-row button.active { background:#1c1c1c; color:var(--cream); border-color:#333; }
+
+/* TECH CARDS */
+.tech-card { background:var(--grey); border:1px solid #222; border-radius:8px; padding:14px 16px; margin:0 16px 8px; cursor:pointer; transition:all .2s; }
+.tech-card.open { background:#1e1e1e; border-color:var(--red); }
+.tag { display:inline-block; font-size:9px; letter-spacing:1.5px; text-transform:uppercase; padding:2px 9px; border-radius:100px; margin-bottom:7px; }
+.tag-sweep { background:rgba(230,50,36,.15); color:var(--red); border:1px solid rgba(230,50,36,.3); }
+.tag-sub { background:rgba(245,166,35,.15); color:var(--accent); border:1px solid rgba(245,166,35,.3); }
+.tag-transition { background:rgba(100,180,255,.1); color:#64b4ff; border:1px solid rgba(100,180,255,.25); }
+.tag-defense { background:rgba(100,255,150,.1); color:#64ff96; border:1px solid rgba(100,255,150,.25); }
+.tech-name { font-family:'Bebas Neue',cursive; font-size:20px; color:var(--cream); letter-spacing:1px; margin-bottom:3px; }
+.tech-from { font-size:11px; color:#444; margin-bottom:5px; }
+.tech-desc { font-size:12px; color:#777; line-height:1.5; }
+.steps-box { background:#0d0d0d; border-top:1px solid #1a1a1a; border-radius:0 0 6px 6px; padding:14px 16px; margin-top:10px; display:none; }
+.tech-card.open .steps-box { display:block; }
+.steps-title { font-size:10px; letter-spacing:2px; color:var(--red); text-transform:uppercase; margin-bottom:10px; }
+.step { display:flex; gap:10px; margin-bottom:8px; align-items:flex-start; }
+.step-num { width:20px; height:20px; border-radius:50%; background:#1c1c1c; border:1px solid #2a2a2a; display:flex; align-items:center; justify-content:center; font-size:10px; color:#555; flex-shrink:0; line-height:20px; text-align:center; }
+.step-text { font-size:12px; color:#888; line-height:1.5; }
+.video-note { display:flex; align-items:center; gap:7px; margin-top:12px; padding:8px 12px; background:rgba(245,166,35,.06); border:1px solid rgba(245,166,35,.15); border-radius:6px; font-size:11px; color:var(--accent); }
+
+/* WEEK */
+.day-row { display:flex; align-items:center; gap:10px; background:var(--grey); border:1px solid #1e1e1e; border-radius:8px; overflow:hidden; margin:0 16px 8px; cursor:pointer; transition:all .2s; }
+.day-row.done { background:rgba(230,50,36,.05); border-color:rgba(230,50,36,.2); }
+.day-label { font-family:'Bebas Neue',cursive; font-size:13px; letter-spacing:2px; color:var(--cream); background:#0d0d0d; padding:14px 10px; min-width:48px; text-align:center; border-right:1px solid #1a1a1a; flex-shrink:0; }
+.day-label.rest { color:#333; }
+.day-content { flex:1; padding:12px 0; }
+.day-content strong { display:block; font-size:13px; font-weight:600; color:var(--cream); margin-bottom:2px; }
+.day-content span { font-size:11px; color:#555; }
+.day-badge { align-self:center; margin-right:8px; font-size:9px; letter-spacing:1.5px; text-transform:uppercase; padding:3px 10px; border-radius:100px; flex-shrink:0; }
+.badge-train { background:rgba(230,50,36,.15); color:var(--red); border:1px solid rgba(230,50,36,.3); }
+.badge-drill { background:rgba(245,166,35,.12); color:var(--accent); border:1px solid rgba(245,166,35,.25); }
+.badge-rest { background:#1a1a1a; color:#444; border:1px solid #252525; }
+.check-circle { width:20px; height:20px; border-radius:50%; border:1.5px solid #2a2a2a; background:transparent; display:flex; align-items:center; justify-content:center; margin-right:12px; flex-shrink:0; transition:all .2s; font-size:10px; color:transparent; }
+.day-row.done .check-circle { border-color:var(--red); background:rgba(230,50,36,.15); color:var(--red); }
+
+/* PROGRESS BAR */
+.progress-label { display:flex; justify-content:space-between; padding:0 16px; font-size:10px; color:#444; margin-bottom:4px; }
+.progress-label span:last-child { color:var(--red); }
+.progress-bar-wrap { background:var(--grey); border-radius:100px; height:4px; margin:0 16px 20px; overflow:hidden; }
+.progress-bar { height:100%; border-radius:100px; background:linear-gradient(90deg,var(--red-dark),var(--red)); transition:width .4s; }
+
+/* DRILLS */
+.drill-item { display:flex; align-items:center; gap:12px; background:var(--grey); border:1px solid #1e1e1e; border-radius:8px; padding:14px 16px; margin:0 16px 8px; cursor:pointer; transition:all .2s; }
+.drill-item.done { background:rgba(230,50,36,.04); border-color:rgba(230,50,36,.15); }
+.drill-reps { font-family:'Bebas Neue',cursive; font-size:28px; color:var(--red); min-width:52px; text-align:center; line-height:1; }
+.drill-reps small { display:block; font-family:'DM Sans',sans-serif; font-size:9px; color:#444; letter-spacing:1px; text-transform:uppercase; font-weight:400; }
+.drill-info { flex:1; }
+.drill-info strong { display:block; font-size:13px; color:var(--cream); font-weight:600; margin-bottom:2px; }
+.drill-info span { font-size:11px; color:#555; }
+.drill-check { width:22px; height:22px; border-radius:50%; border:1.5px solid #2a2a2a; background:transparent; display:flex; align-items:center; justify-content:center; margin-left:auto; flex-shrink:0; transition:all .2s; font-size:11px; color:transparent; }
+.drill-item.done .drill-check { border-color:var(--red); background:rgba(230,50,36,.2); color:var(--red); }
+
+/* MILESTONES */
+.milestone { display:flex; gap:14px; padding-bottom:20px; padding-left:16px; padding-right:16px; position:relative; }
+.milestone:not(:last-child)::before { content:''; position:absolute; left:31px; top:36px; bottom:0; width:1px; background:#1c1c1c; }
+.milestone-dot { width:30px; height:30px; border-radius:50%; background:var(--grey); border:1.5px solid #222; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-family:'Bebas Neue',cursive; font-size:14px; color:#333; position:relative; z-index:1; }
+.milestone-dot.active { background:rgba(230,50,36,.15); border-color:var(--red); color:var(--red); }
+.milestone-phase { font-family:'Bebas Neue',cursive; font-size:16px; color:var(--cream); letter-spacing:1px; margin-bottom:8px; }
+.goal-row { display:flex; align-items:center; gap:8px; margin-bottom:6px; cursor:pointer; }
+.goal-check { width:16px; height:16px; border-radius:3px; border:1.5px solid #2a2a2a; background:transparent; flex-shrink:0; display:flex; align-items:center; justify-content:center; transition:all .2s; font-size:9px; color:transparent; }
+.goal-row.done .goal-check { border-color:var(--red); background:rgba(230,50,36,.2); color:var(--red); }
+.goal-text { font-size:12px; color:#888; }
+.goal-row.done .goal-text { color:#444; text-decoration:line-through; }
+
+/* TIPS */
+.tips-box { background:linear-gradient(135deg,rgba(230,50,36,.06) 0%,transparent 60%); border:1px solid rgba(230,50,36,.15); border-radius:8px; padding:18px; margin:0 16px 12px; }
+.tips-title { font-family:'Bebas Neue',cursive; font-size:18px; color:var(--red); letter-spacing:1px; margin-bottom:10px; }
+.tip-row { display:flex; gap:9px; margin-bottom:9px; font-size:12px; color:#777; align-items:flex-start; }
+.tip-arrow { color:var(--accent); flex-shrink:0; margin-top:1px; }
+.tip-row strong { color:var(--cream); }
+
+/* TOAST */
+#toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#1c1c1c; border:1px solid rgba(230,50,36,.3); color:var(--red); padding:8px 20px; border-radius:100px; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; z-index:999; pointer-events:none; display:none; }
+#toast.show { display:block; animation:toastIn 1.5s forwards; }
+
+/* RESET BTN */
+.reset-btn { display:block; margin:8px auto 20px; background:transparent; border:1px solid #1e1e1e; color:#333; padding:6px 16px; border-radius:100px; font-size:10px; letter-spacing:2px; text-transform:uppercase; cursor:pointer; font-family:'DM Sans',sans-serif; }
+.reset-btn:hover { border-color:#333; color:#555; }
+
+/* FOOTER */
+footer { text-align:center; padding:24px 16px; border-top:1px solid #141414; font-size:10px; color:#252525; letter-spacing:2px; text-transform:uppercase; }
+
+.hidden { display:none; }
+.hint { padding:8px 16px 20px; font-size:11px; color:#444; text-align:center; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="toast">Sauvegardé ✓</div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="belt"><span class="belt-dot"></span> Ceinture blanche · Spider/Lasso</div>
+    <h1>TON PLAN<br><span>JJB</span></h1>
+    <p class="hero-sub">Techniques · Programme · Drills · Progression</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat-card"><div class="stat-num" id="stat-drills">0<small>/5</small></div><div class="stat-label">Drills OK</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-days">0<small>/7</small></div><div class="stat-label">Jours cochés</div></div>
+    <div class="stat-card"><div class="stat-num">8</div><div class="stat-label">Techniques</div></div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav">
+    <button class="active" onclick="showTab('techniques')">Techniques</button>
+    <button onclick="showTab('semaine')">Semaine</button>
+    <button onclick="showTab('drills')">Drills</button>
+    <button onclick="showTab('progression')">Progression</button>
+    <button onclick="showTab('conseils')">Conseils</button>
+  </div>
+  <div class="divider"></div>
+
+  <!-- ===== TECHNIQUES ===== -->
+  <div id="tab-techniques">
+    <div class="section-label">Arsenal technique</div>
+    <div class="section-title">Ce que tu dois maîtriser</div>
+    <div class="filter-row">
+      <button class="active" onclick="setFilter('all',this)">Tout</button>
+      <button onclick="setFilter('sweep',this)">Sweeps</button>
+      <button onclick="setFilter('sub',this)">Soumissions</button>
+      <button onclick="setFilter('transition',this)">Transitions</button>
+      <button onclick="setFilter('defense',this)">Défense</button>
+    </div>
+    <div id="tech-list"></div>
+  </div>
+
+  <!-- ===== SEMAINE ===== -->
+  <div id="tab-semaine" class="hidden">
+    <div class="section-label">Programme</div>
+    <div class="section-title">Ta semaine type</div>
+    <div class="progress-label"><span>Progression semaine</span><span id="days-count">0 / 7</span></div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="days-bar" style="width:0%"></div></div>
+    <div id="week-list"></div>
+    <div class="hint">Coche chaque jour complété</div>
+  </div>
+
+  <!-- ===== DRILLS ===== -->
+  <div id="tab-drills" class="hidden">
+    <div class="section-label">Drilling</div>
+    <div class="section-title">Tes séances de répétition</div>
+    <div class="progress-label"><span>Drills complétés</span><span id="drills-count">0 / 5</span></div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="drills-bar" style="width:0%"></div></div>
+    <div id="drill-list"></div>
+    <div class="tips-box" style="margin-top:8px">
+      <div class="tips-title">Règles du drilling</div>
+      <div class="tip-row"><span class="tip-arrow">→</span><span>Lenteur d'abord : technique parfaite avant vitesse</span></div>
+      <div class="tip-row"><span class="tip-arrow">→</span><span>Visualise l'adversaire à chaque répétition</span></div>
+      <div class="tip-row"><span class="tip-arrow">→</span><span>100 reps seul > 10 reps approximatives avec partenaire</span></div>
+    </div>
+  </div>
+
+  <!-- ===== PROGRESSION ===== -->
+  <div id="tab-progression" class="hidden">
+    <div class="section-label">Progression</div>
+    <div class="section-title">Tes prochains paliers</div>
+    <div id="milestone-list"></div>
+    <div class="hint">Coche les objectifs atteints au fur et à mesure</div>
+  </div>
+
+  <!-- ===== CONSEILS ===== -->
+  <div id="tab-conseils" class="hidden">
+    <div class="section-label">Mentalité</div>
+    <div class="section-title">Ce qui fait la différence</div>
+    <div class="tips-box">
+      <div class="tips-title">Au sparring</div>
+      <div class="tip-row"><span class="tip-arrow">▸</span><span><strong>Tape tôt.</strong> Zéro ego. Une blessure = 3 semaines perdues.</span></div>
+      <div class="tip-row"><span class="tip-arrow">▸</span><span><strong>Roule avec plus forts.</strong> Perdre contre une bleue t'apprend plus que gagner contre une blanche.</span></div>
+      <div class="tip-row"><span class="tip-arrow">▸</span><span><strong>Une technique par sparring.</strong> Essaie ton triangle systématiquement, même si ça rate.</span></div>
+    </div>
+    <div class="tips-box">
+      <div class="tips-title">Pour ta Spider / Lasso</div>
+      <div class="tip-row"><span class="tip-arrow">▸</span><span><strong>Push/pull constant.</strong> L'adversaire doit toujours sentir une tension.</span></div>
+      <div class="tip-row"><span class="tip-arrow">▸</span><span><strong>Hanches actives.</strong> La spider n'est pas une garde statique.</span></div>
+      <div class="tip-row"><span class="tip-arrow">▸</span><span><strong>Ne reste jamais figé</strong> — switche spider ↔ lasso en continu.</span></div>
+    </div>
+    <div class="tips-box">
+      <div class="tips-title">Références à regarder</div>
+      <div class="tip-row"><span class="tip-arrow">▸</span><span><strong>Leandro Lo</strong> — roi de la spider guard, transitions parfaites</span></div>
+      <div class="tip-row"><span class="tip-arrow">▸</span><span><strong>Cobrinha</strong> — lasso guard et omoplata, technique ultra-propre</span></div>
+      <div class="tip-row"><span class="tip-arrow">▸</span><span><strong>Marcelo Garcia</strong> — triangle et soumissions depuis la garde</span></div>
+      <div class="tip-row"><span class="tip-arrow">▸</span><span><strong>Gordon Ryan</strong> — back takes et transitions modernes</span></div>
+    </div>
+  </div>
+
+  <button class="reset-btn" onclick="resetAll()">Remettre à zéro</button>
+  <footer>Oss — JJB Spider/Lasso Masterplan</footer>
+</div>
+
+<script>
+const TECHNIQUES = [
+  { id:1, tag:'sweep', tagLabel:'Sweep', name:'Tripod Sweep', from:'Spider/Lasso', desc:'Pied dans la hanche + lasso — tire/pousse en diagonale. Finir en mount.', steps:['Établis le lasso grip sur le bras droit','Place ton pied gauche dans la hanche','Tire le bras, pousse la hanche simultanément','Suis avec les hanches pour finir en mount'], video:'Leandro Lo — Tripod Sweep' },
+  { id:2, tag:'sweep', tagLabel:'Sweep', name:'Lasso Sweep', from:'Lasso Guard', desc:"Quand il recule pour sortir le lasso, suis avec les hanches et renverse.", steps:['Sens la pression quand il recule','Ne relâche pas le lasso — suis le mouvement','Pivote sur les hanches dans sa direction','Projette pour finir en side control'], video:'Cobrinha — Lasso Sweep' },
+  { id:3, tag:'sweep', tagLabel:'Sweep', name:'Sickle Sweep', from:'Lasso Guard', desc:"Passe sous la jambe depuis le lasso, fauche vers l'arrière.", steps:['Depuis le lasso, glisse le pied libre sous sa jambe','Croche le talon vers l\'arrière (mouvement de faucille)','Tire simultanément le bras du lasso vers toi','Finalise en mount ou half-mount'], video:'Gordon Ryan — Sickle Sweep' },
+  { id:4, tag:'sub', tagLabel:'Soumission', name:'Omoplata', from:'Lasso Guard', desc:'Attaque naturelle depuis le lasso — rotation hanches + contrôle épaule.', steps:['Depuis le lasso, contrôle bien le poignet','Pivote 180° sur les hanches (rotation externe)','Verrouille l\'épaule avec tes jambes','Assois-toi, pousse dans le dos pour la tap'], video:'Cobrinha — Omoplata' },
+  { id:5, tag:'sub', tagLabel:'Soumission', name:'Triangle', from:'Spider Guard', desc:'Quand il tire le bras du lasso — angle + jambe par-dessus le cou.', steps:['Sens qu\'il tire son bras hors du lasso','Libère ce pied et pivote à 45°','Passe la jambe par-dessus son cou','Ferme le triangle, pousse sa tête vers le bas'], video:'Marcelo Garcia — Triangle' },
+  { id:6, tag:'transition', tagLabel:'Transition', name:'Spider → Lasso → DLR', from:'Spider Guard', desc:'Combo pour passer au back — ne reste jamais figé.', steps:['Spider grip des deux côtés','Glisse un pied de bicep → enroule en lasso','Depuis le lasso, croche la jambe en De La Riva','Cherche le back ou le sweep'], video:'Leandro Lo — Guard Transitions' },
+  { id:7, tag:'defense', tagLabel:'Défense', name:'Guard Recovery', from:'Side Control', desc:'Retour en garde si ta spider est passée.', steps:['Ne reste pas passif sous le side control','Crée de l\'espace avec ton coude intérieur','Glisse le genou pour reprendre la half-guard','Récupère la closed guard ou retourne en spider'], video:'Buchecha — Guard Recovery' },
+  { id:8, tag:'sub', tagLabel:'Soumission', name:'Armbar depuis Mount', from:'Mount', desc:'Soumission de base depuis la position dominante.', steps:['Depuis le mount, contrôle un bras','Pivote 90° côté du bras ciblé','Passe la jambe par-dessus la tête','Serre les genoux + hanches vers le haut'], video:'Demian Maia — Armbar' },
+];
+
+const WEEK = [
+  { day:'LUN', type:'drill', label:'Drilling', focus:'50 reps × Tripod sweep + Omoplata setup', badge:'Drill', badgeClass:'badge-drill' },
+  { day:'MAR', type:'train', label:'Cours + Sparring', focus:'Focus : tester tes sweeps en live', badge:'Train', badgeClass:'badge-train' },
+  { day:'MER', type:'rest', label:'Récupération', focus:'Regarde Leandro Lo ou Cobrinha', badge:'Repos', badgeClass:'badge-rest' },
+  { day:'JEU', type:'drill', label:'Drilling soumissions', focus:'50× Triangle spider + Armbar mount', badge:'Drill', badgeClass:'badge-drill' },
+  { day:'VEN', type:'train', label:'Cours + Sparring', focus:'Focus : transitions + guard recovery', badge:'Train', badgeClass:'badge-train' },
+  { day:'SAM', type:'train', label:'Open mat', focus:'Roule avec des ceintures bleues/violettes', badge:'Train', badgeClass:'badge-train' },
+  { day:'DIM', type:'rest', label:'Repos complet', focus:'Le corps progresse pendant la récup', badge:'Repos', badgeClass:'badge-rest' },
+];
+
+const DRILLS_DATA = [
+  { reps:50, name:'Tripod Sweep (lasso)', tip:'Grips corrects, hanches actives, finir en mount' },
+  { reps:50, name:'Omoplata setup', tip:'Rotation des hanches + verrouillage épaule' },
+  { reps:50, name:'Triangle depuis spider', tip:'Libération du pied + angle + fermeture jambes' },
+  { reps:30, name:'Transition Spider → Lasso → DLR', tip:'Fluidité des grips, hanches en mouvement' },
+  { reps:30, name:'Guard recovery', tip:'Depuis side control : retour half-guard ou closed' },
+];
+
+const MILESTONES = [
+  { phase:'Maintenant — 1 mois', active:true, goals:['Sweeps spider/lasso en sparring','Triangle propre sur partenaire coopératif'] },
+  { phase:'1 — 3 mois', active:false, goals:['Omoplata régulière','Transitions fluides spider/lasso/DLR','Guard recovery fiable'] },
+  { phase:'3 — 6 mois', active:false, goals:['Système de garde cohérent','Premier tournoi local','Back takes depuis lasso'] },
+  { phase:'6 — 12 mois', active:false, goals:['Ceinture bleue en vue','Guard game reconnaissable','Submissions régulières au sparring'] },
+];
+
+// STATE
+let state = {
+  drills: DRILLS_DATA.map(d => ({ ...d, done: false })),
+  days: {},
+  milestones: MILESTONES.map(m => ({ ...m, checked: {} })),
+};
+let openTech = null;
+let filter = 'all';
+
+// LOAD from localStorage
+function loadState() {
+  try {
+    const d = localStorage.getItem('jjb_drills'); if(d) state.drills = JSON.parse(d);
+    const w = localStorage.getItem('jjb_days'); if(w) state.days = JSON.parse(w);
+    const m = localStorage.getItem('jjb_milestones'); if(m) state.milestones = JSON.parse(m);
+  } catch(e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('jjb_drills', JSON.stringify(state.drills));
+    localStorage.setItem('jjb_days', JSON.stringify(state.days));
+    localStorage.setItem('jjb_milestones', JSON.stringify(state.milestones));
+  } catch(e) {}
+  showToast();
+}
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.remove('show');
+  void t.offsetWidth;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1500);
+}
+
+// STATS
+function updateStats() {
+  const done = state.drills.filter(d => d.done).length;
+  const days = Object.values(state.days).filter(Boolean).length;
+  document.getElementById('stat-drills').innerHTML = done + '<small>/' + state.drills.length + '</small>';
+  document.getElementById('stat-days').innerHTML = days + '<small>/7</small>';
+}
+
+// TABS
+function showTab(name) {
+  ['techniques','semaine','drills','progression','conseils'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+  });
+  document.querySelectorAll('.nav button').forEach((b, i) => {
+    b.classList.toggle('active', ['techniques','semaine','drills','progression','conseils'][i] === name);
+  });
+  if(name === 'semaine') renderWeek();
+  if(name === 'drills') renderDrills();
+  if(name === 'progression') renderMilestones();
+}
+
+// FILTER
+function setFilter(f, btn) {
+  filter = f;
+  document.querySelectorAll('.filter-row button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTechniques();
+}
+
+// RENDER TECHNIQUES
+function renderTechniques() {
+  const list = document.getElementById('tech-list');
+  const techs = filter === 'all' ? TECHNIQUES : TECHNIQUES.filter(t => t.tag === filter);
+  list.innerHTML = techs.map(t => `
+    <div class="tech-card ${openTech === t.id ? 'open' : ''}" onclick="toggleTech(${t.id})">
+      <span class="tag tag-${t.tag}">${t.tagLabel}</span>
+      <div class="tech-name">${t.name}</div>
+      <div class="tech-from">Depuis : ${t.from}</div>
+      <div class="tech-desc">${t.desc}</div>
+      <div class="steps-box">
+        <div class="steps-title">Étapes clés</div>
+        ${t.steps.map((s,i) => `<div class="step"><div class="step-num">${i+1}</div><div class="step-text">${s}</div></div>`).join('')}
+        <div class="video-note">▶ Référence : ${t.video}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleTech(id) {
+  openTech = openTech === id ? null : id;
+  renderTechniques();
+}
+
+// RENDER WEEK
+function renderWeek() {
+  const days = Object.values(state.days).filter(Boolean).length;
+  document.getElementById('days-count').textContent = days + ' / 7';
+  document.getElementById('days-bar').style.width = Math.round(days/7*100) + '%';
+  document.getElementById('week-list').innerHTML = WEEK.map(d => `
+    <div class="day-row ${state.days[d.day] ? 'done' : ''}" onclick="toggleDay('${d.day}')">
+      <div class="day-label ${d.type === 'rest' ? 'rest' : ''}">${d.day}</div>
+      <div class="day-content"><strong>${d.label}</strong><span>${d.focus}</span></div>
+      <span class="day-badge ${d.badgeClass}">${d.badge}</span>
+      <div class="check-circle">${state.days[d.day] ? '✓' : ''}</div>
+    </div>
+  `).join('');
+}
+
+function toggleDay(day) {
+  state.days[day] = !state.days[day];
+  saveState(); updateStats(); renderWeek();
+}
+
+// RENDER DRILLS
+function renderDrills() {
+  const done = state.drills.filter(d => d.done).length;
+  document.getElementById('drills-count').textContent = done + ' / ' + state.drills.length;
+  document.getElementById('drills-bar').style.width = Math.round(done/state.drills.length*100) + '%';
+  document.getElementById('drill-list').innerHTML = state.drills.map((d,i) => `
+    <div class="drill-item ${d.done ? 'done' : ''}" onclick="toggleDrill(${i})">
+      <div class="drill-reps">${d.reps}<small>reps</small></div>
+      <div class="drill-info"><strong>${d.name}</strong><span>${d.tip}</span></div>
+      <div class="drill-check">${d.done ? '✓' : ''}</div>
+    </div>
+  `).join('');
+}
+
+function toggleDrill(i) {
+  state.drills[i].done = !state.drills[i].done;
+  saveState(); updateStats(); renderDrills();
+}
+
+// RENDER MILESTONES
+function renderMilestones() {
+  document.getElementById('milestone-list').innerHTML = state.milestones.map((m,mi) => `
+    <div class="milestone">
+      <div class="milestone-dot ${m.active ? 'active' : ''}">${mi+1}</div>
+      <div style="flex:1">
+        <div class="milestone-phase">${m.phase}</div>
+        ${m.goals.map((g,gi) => `
+          <div class="goal-row ${(m.checked||{})[gi] ? 'done' : ''}" onclick="toggleGoal(${mi},${gi})">
+            <div class="goal-check">${(m.checked||{})[gi] ? '✓' : ''}</div>
+            <span class="goal-text">${g}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleGoal(mi, gi) {
+  if(!state.milestones[mi].checked) state.milestones[mi].checked = {};
+  state.milestones[mi].checked[gi] = !state.milestones[mi].checked[gi];
+  saveState(); renderMilestones();
+}
+
+// RESET
+function resetAll() {
+  if(!confirm('Remettre toutes les coches à zéro ?')) return;
+  state.drills = DRILLS_DATA.map(d => ({ ...d, done: false }));
+  state.days = {};
+  state.milestones = MILESTONES.map(m => ({ ...m, checked: {} }));
+  try { localStorage.removeItem('jjb_drills'); localStorage.removeItem('jjb_days'); localStorage.removeItem('jjb_milestones'); } catch(e) {}
+  updateStats(); renderTechniques(); renderWeek(); renderDrills(); renderMilestones();
+}
+
+// INIT
+loadState();
+updateStats();
+renderTechniques();
+</script>
+</body>
+</html>
